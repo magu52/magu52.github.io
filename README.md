@@ -1,0 +1,1 @@
+# magu52.github.io
