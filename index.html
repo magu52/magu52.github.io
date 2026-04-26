@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M.Lee Art</title>
+<meta name="description" content="M.Lee Art — Hong Kong artist. Acrylic, oil, and pencil." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,500&family=IM+Fell+English:ital@0;1&family=Cinzel:wght@300;400&family=Cinzel+Decorative:wght@400&display=swap" rel="stylesheet" />
+<style>
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Palette ── */
+:root {
+  --white:      #ffffff;
+  --cloud:      #fdfbfb;
+  --blush-fog:  #f9f3f4;
+  --blush-pale: #eedcde;
+  --blush:      #d4b0b5;
+  --rose:       #b08890;
+  --rose-deep:  #8a6068;
+  --lav-pale:   #f0edf8;
+  --lav:        #c8bce0;
+  --ink:        #2a2028;
+  --ink-soft:   #4e4255;
+  --ink-mist:   #9088a0;
+  --shadow:     rgba(42, 32, 40, .10);
+  --shadow-lg:  rgba(42, 32, 40, .18);
+}
+
+/* ── Base ── */
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  background: var(--cloud);
+  color: var(--ink-soft);
+  font-weight: 300;
+  font-size: 17px;
+  line-height: 1.75;
+  overflow-x: hidden;
+}
+
+/* ── Wordmark ── */
+.wordmark {
+  position: fixed;
+  top: 28px;
+  left: 32px;
+  z-index: 200;
+  font-family: 'Cinzel', serif;
+  font-size: .62rem;
+  font-weight: 300;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--ink-mist);
+  text-decoration: none;
+  transition: color .3s;
+}
+.wordmark:hover { color: var(--rose); }
+
+/* ════════════════════════════════
+   HERO
+════════════════════════════════ */
+#hero {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: default;
+  background:
+    radial-gradient(ellipse 75% 65% at 25% 35%, rgba(220,210,240,.38) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 78% 22%, rgba(238,220,224,.32) 0%, transparent 55%),
+    radial-gradient(ellipse 55% 70% at 55% 85%, rgba(210,225,240,.22) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 40% at 15% 80%, rgba(235,215,230,.2) 0%, transparent 50%),
+    linear-gradient(170deg, #ffffff 0%, #fdf8fa 40%, #faf6fd 100%);
+}
+
+/* Subtle noise for paper feel */
+.hero-grain {
+  position: absolute;
+  inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 24px;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 1.6s ease .2s, transform 1.6s ease .2s;
+}
+#hero.loaded .hero-content { opacity: 1; transform: translateY(0); }
+
+.hero-eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: .58rem;
+  font-weight: 300;
+  letter-spacing: .38em;
+  text-transform: uppercase;
+  color: var(--blush);
+  margin-bottom: 22px;
+}
+
+.hero-name {
+  font-family: 'Cinzel', serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 6vw, 5rem);
+  line-height: .95;
+  letter-spacing: .04em;
+  color: var(--ink);
+  text-shadow:
+    0 2px 40px rgba(200,180,210,.3),
+    0 0 80px rgba(210,190,220,.15);
+}
+
+.hero-name em {
+  display: block;
+  font-style: normal;
+  font-size: .48em;
+  letter-spacing: .18em;
+  color: var(--ink-mist);
+  margin-top: 10px;
+  font-family: 'Cinzel', serif;
+  font-weight: 300;
+}
+
+/* Scroll cue */
+.hero-scroll {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transition: opacity 1s ease 1.8s;
+}
+#hero.loaded .hero-scroll { opacity: 1; }
+
+.hero-scroll-line {
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(to bottom, transparent, var(--blush), transparent);
+  animation: drip 2.2s ease-in-out infinite;
+}
+@keyframes drip {
+  0%, 100% { transform: scaleY(1) translateY(0); opacity: .5; }
+  50% { transform: scaleY(.7) translateY(8px); opacity: 1; }
+}
+
+.hero-scroll-label {
+  font-family: 'Cinzel', serif;
+  font-size: .5rem;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--blush);
+}
+
+/* ════════════════════════════════
+   TRANSITION BAND
+════════════════════════════════ */
+.transition-band {
+  height: 60px;
+  background: linear-gradient(to bottom, rgba(250,246,253,.0), var(--cloud));
+}
+
+/* ════════════════════════════════
+   EXHIBITIONS
+════════════════════════════════ */
+.exhibitions {
+  background: var(--cloud);
+  padding: 0 0 120px;
+}
+
+.exhibition {
+  padding: 80px 0 100px;
+  border-bottom: 1px solid var(--blush-pale);
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity .9s ease, transform .9s ease;
+}
+.exhibition.visible { opacity: 1; transform: translateY(0); }
+.exhibition:last-child { border-bottom: none; }
+
+.exhibition-header {
+  max-width: 1100px;
+  margin: 0 auto 52px;
+  padding: 0 40px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.exhibition-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: normal;
+  font-weight: 300;
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  color: var(--ink);
+  line-height: 1.1;
+  letter-spacing: .08em;
+}
+
+.exhibition-meta {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.exhibition-year {
+  display: block;
+  font-family: 'Cinzel', serif;
+  font-size: .65rem;
+  font-weight: 300;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--blush);
+}
+
+.exhibition-medium {
+  display: block;
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: .85rem;
+  color: var(--ink-mist);
+  margin-top: 3px;
+}
+
+/* Artwork grid */
+.artwork-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 40px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+
+.artwork-grid.four-col { grid-template-columns: repeat(4, 1fr); }
+
+/* Artwork card */
+.artwork-card {
+  position: relative;
+  cursor: default;
+}
+
+.artwork-img-wrap {
+  position: relative;
+  overflow: hidden;
+  background: var(--blush-fog);
+}
+
+/* Different placeholder tones per artwork */
+.artwork-img-wrap.tone-a { background: linear-gradient(145deg, #f5ede8, #ecdbd5); }
+.artwork-img-wrap.tone-b { background: linear-gradient(145deg, #edeaf5, #dfd9ee); }
+.artwork-img-wrap.tone-c { background: linear-gradient(145deg, #edf0ea, #dce4d8); }
+.artwork-img-wrap.tone-d { background: linear-gradient(145deg, #f5ebe8, #eedcd6); }
+.artwork-img-wrap.tone-e { background: linear-gradient(145deg, #ece8f4, #ddd7ef); }
+.artwork-img-wrap.tone-f { background: linear-gradient(145deg, #f0ece5, #e5ddd3); }
+.artwork-img-wrap.tone-g { background: linear-gradient(145deg, #eaecf2, #d8dce8); }
+
+.artwork-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .6s ease;
+}
+.artwork-card:hover .artwork-img-wrap img { transform: scale(1.03); }
+
+/* Enforce portrait ratio by default; some can be landscape */
+.artwork-img-wrap { aspect-ratio: 3 / 4; }
+.artwork-img-wrap.landscape { aspect-ratio: 4 / 3; }
+.artwork-img-wrap.square { aspect-ratio: 1 / 1; }
+
+/* Placeholder icon */
+.artwork-placeholder-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  color: rgba(160, 130, 140, .35);
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: .78rem;
+  letter-spacing: .04em;
+  pointer-events: none;
+}
+
+/* ── SOLD STAMP ── */
+.sold-stamp {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(176, 136, 144, .75);
+  background: rgba(255, 255, 255, .12);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-14deg);
+  pointer-events: none;
+  z-index: 4;
+}
+.sold-stamp::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: .5px solid rgba(176, 136, 144, .4);
+}
+.sold-stamp-text {
+  font-family: 'Cinzel', serif;
+  font-size: .42rem;
+  letter-spacing: .22em;
+  color: rgba(176, 136, 144, .88);
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+/* Artwork caption */
+.artwork-caption {
+  padding: 12px 0 0;
+}
+
+.artwork-name {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: .92rem;
+  color: var(--ink-soft);
+  display: block;
+}
+
+.artwork-details {
+  font-family: 'Cinzel', serif;
+  font-size: .55rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--blush);
+  display: block;
+  margin-top: 3px;
+}
+
+/* ════════════════════════════════
+   FOOTER
+════════════════════════════════ */
+footer {
+  padding: 80px 24px 72px;
+  text-align: center;
+  border-top: 1px solid var(--blush-pale);
+  background: var(--cloud);
+}
+
+.footer-follow {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--ink-mist);
+  letter-spacing: .04em;
+  margin-bottom: 22px;
+}
+
+.footer-divider {
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(to bottom, transparent, var(--blush-pale), transparent);
+  margin: 0 auto 22px;
+}
+
+.footer-socials {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 40px;
+}
+
+.footer-social-link {
+  font-family: 'Cinzel', serif;
+  font-size: .62rem;
+  font-weight: 300;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--ink-mist);
+  text-decoration: none;
+  transition: color .25s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+.footer-social-link:hover { color: var(--rose); }
+
+.footer-social-link svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.4;
+  opacity: .6;
+  transition: opacity .25s;
+}
+.footer-social-link:hover svg { opacity: 1; }
+
+.footer-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--blush-pale);
+}
+
+.footer-copy {
+  margin-top: 48px;
+  font-family: 'Cinzel', serif;
+  font-size: .48rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--blush-pale);
+}
+
+/* ════════════════════════════════
+   RESPONSIVE
+════════════════════════════════ */
+@media (max-width: 860px) {
+  .artwork-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .artwork-grid.four-col { grid-template-columns: repeat(2, 1fr); }
+  .exhibition-header { flex-direction: column; gap: 8px; }
+  .exhibition-meta { text-align: left; }
+}
+
+@media (max-width: 560px) {
+  .artwork-grid { grid-template-columns: 1fr; padding: 0 24px; }
+  .exhibition-header { padding: 0 24px; }
+  .hero-name { letter-spacing: .02em; }
+  .wordmark { display: none; }
+}
+
+
+/* ── Nav ── */
+.site-nav {
+  position: fixed;
+  top: 24px;
+  right: 32px;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.site-nav a {
+  font-family: 'Cinzel', serif;
+  font-size: .58rem;
+  font-weight: 300;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--ink-mist);
+  text-decoration: none;
+  transition: color .3s;
+}
+.site-nav a:hover { color: var(--rose); }
+.site-nav .nav-commission {
+  border: 1px solid var(--blush-pale);
+  padding: 7px 18px;
+  border-radius: 2px;
+  color: var(--rose-deep);
+  letter-spacing: .22em;
+  transition: background .3s, color .3s, border-color .3s;
+}
+.site-nav .nav-commission:hover {
+  background: var(--rose-deep);
+  color: var(--white);
+  border-color: var(--rose-deep);
+}
+</style>
+</head>
+<body>
+
+<!-- Wordmark — fixed, barely there -->
+<a href="#" class="wordmark" id="wordmark">M.Lee Art</a>
+
+
+<nav class="site-nav">
+  <a href="#about">About</a>
+  <a href="#commission" class="nav-commission">Commission</a>
+</nav>
+
+<!-- ════ HERO ════ -->
+<section id="hero">
+  <div class="hero-grain"></div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Acrylic &nbsp;·&nbsp; Oil &nbsp;·&nbsp; Pencil</p>
+    <h1 class="hero-name">
+      M.Lee
+      <em>Art</em>
+    </h1>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    <span class="hero-scroll-label">Works</span>
+  </div>
+</section>
+
+<!-- Fade to white -->
+<div class="transition-band"></div>
+
+<!-- ════ TEASER ════ -->
+<main style="min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:100px 24px 140px;text-align:center;">
+
+  <p style="font-family:'Cinzel',serif;font-size:.58rem;font-weight:300;letter-spacing:.38em;text-transform:uppercase;color:var(--blush);margin-bottom:28px;">A New Collection</p>
+
+  <h2 style="font-family:'Cormorant Garamond',serif;font-style:normal;font-weight:300;font-size:2rem;color:var(--ink);letter-spacing:.1em;margin-bottom:32px;">Twelve Works &nbsp;·&nbsp; In Studio</h2>
+
+  <div style="width:40px;height:1px;background:var(--blush-pale);margin:0 auto 32px;"></div>
+
+  <p style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:1.15rem;color:var(--ink-mist);line-height:1.9;max-width:480px;margin-bottom:56px;">A curated exhibition of new paintings and drawings — arriving soon. Follow along for previews and updates.</p>
+
+  <div style="display:flex;gap:36px;justify-content:center;align-items:center;">
+    <a href="https://www.instagram.com/artbym.lee" target="_blank" rel="noopener" style="font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rose-deep);text-decoration:none;border:1px solid var(--blush-pale);padding:12px 28px;border-radius:2px;transition:all .3s;">Follow on Instagram</a>
+  </div>
+
+</main>
+
+<!-- ════ FOOTER ════ -->
+<footer>
+  <p class="footer-follow">Follow the journey</p>
+  <div class="footer-divider"></div>
+  <div class="footer-socials">
+
+    <a href="https://www.instagram.com/artbym.lee" target="_blank" rel="noopener" class="footer-social-link">
+      <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+      @artbym.lee
+    </a>
+
+    <div class="footer-dot"></div>
+
+    <a href="https://www.youtube.com/@artmlee" target="_blank" rel="noopener" class="footer-social-link">
+      <svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor" stroke="none"/></svg>
+      artmlee
+    </a>
+
+    <div class="footer-dot"></div>
+
+    <a href="https://www.xiaohongshu.com/user/profile/239310236" target="_blank" rel="noopener" class="footer-social-link">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12h8M12 8v8" stroke-width="1.6"/></svg>
+      小红书
+    </a>
+
+  </div>
+  
+  <div style="margin-top:40px;padding-top:32px;border-top:1px solid var(--blush-pale);display:flex;justify-content:center;gap:40px;align-items:center;">
+    <a href="#" style="font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-mist);text-decoration:none;transition:color .3s;">Songs</a>
+    <div style="width:3px;height:3px;border-radius:50%;background:var(--blush-pale);"></div>
+    <a href="#" style="font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-mist);text-decoration:none;transition:color .3s;">Words</a>
+  </div>
+
+  <p class="footer-copy">© 2025 M.Lee Art · All rights reserved</p>
+</footer>
+
+<script>
+// ── Hero entrance ────────────────────────────────────
+window.addEventListener('load', () => {
+  document.getElementById('hero').classList.add('loaded');
+});
+
+// ── Exhibition scroll reveal ─────────────────────────
+const exhibitions = document.querySelectorAll('.exhibition');
+const revealObs = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObs.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.08 });
+
+exhibitions.forEach(el => revealObs.observe(el));
+</script>
+</body>
+</html>
